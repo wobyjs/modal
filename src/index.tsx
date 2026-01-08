@@ -12,7 +12,7 @@ const def = () => (
 	{
 		draggable: $(true, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
 		visible: $(false, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
-		showMask: $(true, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
+		mask: $(false, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
 		closeOnEsc: $(false, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
 		closeMaskOnClick: $(true, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
 		showCloseButton: $(true, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
@@ -154,7 +154,7 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 		...props,
 	}
 
-	const { visible, showMask, closeMaskOnClick, onClose } = newProps
+	const { visible, mask, closeMaskOnClick, onClose } = newProps
 
 	const isShow = $(false)
 	const animationType = $("leave")
@@ -177,7 +177,7 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 		}
 	})
 
-	const Mask = $$(showMask) ? (
+	const Mask = useMemo(() => $$(mask) ? (
 		<div
 			className="w-screen h-screen z-[100] absolute bg-[rgba(0,0,0,0.3)] left-0 top-0"
 			onClick={(e) => {
@@ -188,7 +188,7 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 				}
 			}}
 		/>
-	) : null
+	) : null)
 
 	return () => ($$(isShow) ?
 		<div
