@@ -10,7 +10,7 @@ const config = defineConfig({
         lib: {
             entry: ["./src/index.tsx"],
             name: "@woby/modal",
-            formats: [/*'cjs', '*/'es'/*, 'umd'*/],
+            formats: ['cjs', 'es'/*, 'umd'*/],
             fileName: (format: string, entryName: string) => `${entryName}.${format}.js`
         },
         sourcemap: true,

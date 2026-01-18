@@ -20,12 +20,11 @@ const def = () => (
 		enterAnimation: $("", HtmlString) as ObservableMaybe<string> | undefined,
 		leaveAnimation: $("", HtmlString) as ObservableMaybe<string> | undefined,
 		duration: $(300, HtmlNumber) as ObservableMaybe<number> | undefined,
-		widthPercentage: $("w-[50%]", HtmlString) as ObservableMaybe<string> | undefined,
 		onClose: $<((event: any, reason: "backdropClick" | "escapeKeyDown" | "committed") => void) | undefined>(undefined) as ObservableMaybe<Function> | undefined,
 		onAnimationEnd: $<(() => void) | undefined>(undefined),
 		onKeyDown: $<(() => void) | undefined>(undefined) as ObservableMaybe<Function> | undefined,
-		id: $("", HtmlString) as ObservableMaybe<string> | undefined,
-		class: $("h-[25%]", HtmlClass) as ObservableMaybe<string> | undefined,
+		// id: $(null, HtmlString) as ObservableMaybe<string> | undefined,
+		// class: $(null, HtmlClass) as ObservableMaybe<string> | undefined,
 		animationType: $("", HtmlString) as ObservableMaybe<string> | undefined,
 		// children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child> | undefined,
 	}
@@ -38,7 +37,7 @@ const def = () => (
 // } & JSX.HTMLAttributes<HTMLDivElement>
 
 const ModalDialog = defaults(def, (props) => {
-	const { draggable, showCloseButton, onClose, duration, id, animationType, children, class: className, widthPercentage, class: cls } = props
+	const { draggable, showCloseButton, onClose, duration, id, animationType, children, class: className, class: cls } = props
 
 	const animation = useMemo(() => ($$(animationType) === "enter" ? $$(props.enterAnimation) : $$(props.leaveAnimation)) || $$(props.animation))
 
@@ -133,12 +132,12 @@ const ModalDialog = defaults(def, (props) => {
 	return (
 		<div
 			style={style}
-			className={[
-				`fixed z-[101] h-[60%] bg-[#fff] shadow-[0_1px_3px_rgba(0,0,0,0.2)] m-auto p-[15px] rounded-[3px] inset-0 focus:outline-none`,
-				() => `vodal-${$$(animation)}-${$$(animationType)}`, $$(className), $$(cls),
-				$$(widthPercentage) ?? "w-[50%]"
+			class={[
+				() => $$(cls) && $$(cls).length ? $$(cls) : `fixed z-[101] h-[60%] bg-[#fff] shadow-[0_1px_3px_rgba(0,0,0,0.2)] m-auto p-[15px] rounded-[3px] inset-0 focus:outline-none`,
+				() => `vodal-${$$(animation)}-${$$(animationType)}`,
+				$$(className),
 			]}
-			id={id} // Pass the observable directly, Woby will handle HTML attribute conversion
+			// id={id} // Pass the observable directly, Woby will handle HTML attribute conversion
 			ref={ref}
 			onMouseDown={onMouseDown}
 		>

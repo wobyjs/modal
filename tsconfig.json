@@ -51,7 +51,7 @@
     },
     "exclude": [
         "node_modules",
-        "vite.*.mts",
+        "vite.*.mt*",
         "dist*",
         "docs/"
     ]
