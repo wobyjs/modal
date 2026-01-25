@@ -37,7 +37,7 @@ const def = () => (
 // } & JSX.HTMLAttributes<HTMLDivElement>
 
 const ModalDialog = defaults(def, (props) => {
-	const { draggable, showCloseButton, onClose, duration, id, animationType, children, class: className, class: cls } = props
+	const { draggable, showCloseButton, onClose, duration, id, animationType, children, class: className, cls } = props
 
 	const animation = useMemo(() => ($$(animationType) === "enter" ? $$(props.enterAnimation) : $$(props.leaveAnimation)) || $$(props.animation))
 
