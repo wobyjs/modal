@@ -4,7 +4,7 @@ import { customElement, defaults, ElementAttributes } from 'woby'
 export * from "./DialogTitle"
 
 const IN_BROWSER = typeof window !== "undefined"
-const UA = IN_BROWSER && window.navigator.userAgent.toLowerCase()
+const UA = IN_BROWSER && window?.navigator?.userAgent?.toLowerCase()
 const IS_IE_9 = UA && UA.indexOf("msie 9.0") > 0
 
 // Define default props function for custom element with proper HTML attribute handling
