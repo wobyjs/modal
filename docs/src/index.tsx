@@ -31,23 +31,17 @@ export const App = () => {
 
     // Sync observables to the custom element props
     useEffect(() => {
-        const el = document.getElementById('demo-modal') as any
-        if (!el?.props) return
-        el.props.onClose = hide
+        const el = document.getElementById('demo-modal')
+        if (!el) return
+        const wodal = el as HTMLElement & { props?: { onClose: () => void; visible: (v: boolean) => void } }
+        if (!wodal.props) return
+        wodal.props.onClose = hide
 
-        // Subscribe: when visible changes, update element
         return visible((v: boolean) => {
-            if (el?.props) {
-                el.props.visible(v)
+            if (wodal.props) {
+                wodal.props.visible(v)
             }
         })
-    })
-
-    useEffect(() => {
-        const el = document.getElementById('demo-modal') as any
-        if (!el?.props) return
-        // When animation observable changes, the JSX prop re-renders,
-        // but for the custom element, we sync via props
     })
 
     const buttons = types.map((value, index) => {

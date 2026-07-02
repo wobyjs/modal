@@ -1,41 +1,38 @@
-import { $, $$, defaults, customElement, ElementAttributes, type JSX, ObservableMaybe, HtmlClass } from 'woby'
-import { use } from '@woby/use'
+import { $, $$, defaults, customElement, ElementAttributes, type JSX, HtmlClass } from 'woby'
 import { tw } from '@woby/styled'
 import './input.css'
 
 const defDialogTitle = () => ({
-	cls: $('', HtmlClass) as ObservableMaybe<string>,
-	class: $('', HtmlClass) as ObservableMaybe<string>,
-	children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child>,
+	cls: $('', HtmlClass),
+	class: $('', HtmlClass),
+	children: $<JSX.Child>(undefined),
 })
 
 const defDialogContent = () => ({
-	cls: $('', HtmlClass) as ObservableMaybe<string>,
-	class: $('', HtmlClass) as ObservableMaybe<string>,
-	children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child>,
+	cls: $('', HtmlClass),
+	class: $('', HtmlClass),
+	children: $<JSX.Child>(undefined),
 })
 
 const defDialogContentText = () => ({
-	cls: $('', HtmlClass) as ObservableMaybe<string>,
-	class: $('', HtmlClass) as ObservableMaybe<string>,
-	children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child>,
+	cls: $('', HtmlClass),
+	class: $('', HtmlClass),
+	children: $<JSX.Child>(undefined),
 })
 
 const defDialogActions = () => ({
-	cls: $('', HtmlClass) as ObservableMaybe<string>,
-	class: $('', HtmlClass) as ObservableMaybe<string>,
-	children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child>,
+	cls: $('', HtmlClass),
+	class: $('', HtmlClass),
+	children: $<JSX.Child>(undefined),
 })
 
 export const DialogTitle = defaults(defDialogTitle, (props) => {
 	const { cls, class: className, children } = props
-	const clsVal = use(cls)
-	const classNameVal = use(className)
 
 	return (
 		<h2 class={[
-			() => $$(clsVal) ?? 'font-medium text-xl leading-[1.6] tracking-[0.0075em] flex-[0_0_auto] m-0 px-6 py-4',
-			$$(classNameVal),
+			() => ($$(cls) as string) || 'font-medium text-xl leading-[1.6] tracking-[0.0075em] flex-[0_0_auto] m-0 px-6 py-4',
+			$$(className) as string,
 		]}>
 			{children}
 		</h2>
@@ -44,13 +41,11 @@ export const DialogTitle = defaults(defDialogTitle, (props) => {
 
 export const DialogContent = defaults(defDialogContent, (props) => {
 	const { cls, class: className, children } = props
-	const clsVal = use(cls)
-	const classNameVal = use(className)
 
 	return (
 		<div class={[
-			() => $$(clsVal) ?? 'flex-auto overflow-y-auto m-0 pt-0 px-6 py-5',
-			$$(classNameVal),
+			() => ($$(cls) as string) || 'flex-auto overflow-y-auto m-0 pt-0 px-6 py-5',
+			$$(className) as string,
 		]}>
 			{children}
 		</div>
@@ -59,13 +54,11 @@ export const DialogContent = defaults(defDialogContent, (props) => {
 
 export const DialogContentText = defaults(defDialogContentText, (props) => {
 	const { cls, class: className, children } = props
-	const clsVal = use(cls)
-	const classNameVal = use(className)
 
 	return (
 		<p class={[
-			() => $$(clsVal) ?? 'font-normal text-base leading-normal tracking-[0.00938em] text-[rgba(0,0,0,0.6)] m-0',
-			$$(classNameVal),
+			() => ($$(cls) as string) || 'font-normal text-base leading-normal tracking-[0.00938em] text-[rgba(0,0,0,0.6)] m-0',
+			$$(className) as string,
 		]}>
 			{children}
 		</p>
@@ -74,13 +67,11 @@ export const DialogContentText = defaults(defDialogContentText, (props) => {
 
 export const DialogActions = defaults(defDialogActions, (props) => {
 	const { cls, class: className, children } = props
-	const clsVal = use(cls)
-	const classNameVal = use(className)
 
 	return (
 		<div class={[
-			() => $$(clsVal) ?? 'flex items-center justify-end flex-[0_0_auto] p-2',
-			$$(classNameVal),
+			() => ($$(cls) as string) || 'flex items-center justify-end flex-[0_0_auto] p-2',
+			$$(className) as string,
 		]}>
 			{children}
 		</div>

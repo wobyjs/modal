@@ -3,33 +3,25 @@ import { customElement, defaults, ElementAttributes } from 'woby'
 
 export * from "./DialogTitle"
 
-
-// Define default props function for custom element with proper HTML attribute handling
 const def = () => ({
-	draggable: $(true, HtmlBoolean) as ObservableMaybe<boolean>,
-	visible: $(false, HtmlBoolean) as ObservableMaybe<boolean>,
-	mask: $(false, HtmlBoolean) as ObservableMaybe<boolean>,
-	closeOnEsc: $(false, HtmlBoolean) as ObservableMaybe<boolean>,
-	closeMaskOnClick: $(true, HtmlBoolean) as ObservableMaybe<boolean>,
-	showCloseButton: $(true, HtmlBoolean) as ObservableMaybe<boolean>,
-	animation: $("zoom", HtmlString) as ObservableMaybe<string>,
-	enterAnimation: $("", HtmlString) as ObservableMaybe<string>,
-	leaveAnimation: $("", HtmlString) as ObservableMaybe<string>,
-	duration: $(300, HtmlNumber) as ObservableMaybe<number>,
-	onClose: undefined as ((event: any, reason: "backdropClick" | "escapeKeyDown" | "committed") => void) | undefined,
+	draggable: $(true, HtmlBoolean),
+	visible: $(false, HtmlBoolean),
+	mask: $(false, HtmlBoolean),
+	closeOnEsc: $(false, HtmlBoolean),
+	closeMaskOnClick: $(true, HtmlBoolean),
+	showCloseButton: $(true, HtmlBoolean),
+	animation: $("zoom", HtmlString),
+	enterAnimation: $("", HtmlString),
+	leaveAnimation: $("", HtmlString),
+	duration: $(300, HtmlNumber),
+	onClose: undefined as ((event: MouseEvent | KeyboardEvent, reason: "backdropClick" | "escapeKeyDown" | "committed") => void) | undefined,
 	onAnimationEnd: undefined as (() => void) | undefined,
 	onKeyDown: undefined as (() => void) | undefined,
-	animationType: $("", HtmlString) as ObservableMaybe<string>,
-	cls: $('', HtmlClass) as ObservableMaybe<string>,
-	class: $('', HtmlClass) as ObservableMaybe<string>,
-	children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child>,
+	animationType: $("", HtmlString),
+	cls: $('', HtmlClass),
+	class: $('', HtmlClass),
+	children: $<JSX.Child>(undefined),
 })
-
-// export type WodalProps = ReturnType<typeof def>
-
-// type ModalDialogProps = WodalProps & {
-// 	animationType?: ObservableMaybe<string>
-// } & JSX.HTMLAttributes<HTMLDivElement>
 
 const ModalDialog = defaults(def, (props) => {
 	const { draggable, showCloseButton, duration, animationType, children, class: className, cls } = props
@@ -39,13 +31,13 @@ const ModalDialog = defaults(def, (props) => {
 	const CloseButton = $$(showCloseButton) ? (
 		<button
 			class={"absolute cursor-pointer w-4 h-4 right-8 top-4 [&.svg]:hover:bg-red"}
-			onClick={(e) => {
+			onClick={(e: MouseEvent) => {
 				e.stopPropagation()
 				if (typeof props.onClose === 'function') {
 					props.onClose(e, "committed")
 				}
 			}}
-			onKeyPress={(event) => {
+			onKeyPress={(event: KeyboardEvent) => {
 				if (typeof props.onClose === 'function' && event.which === 13) {
 					props.onClose(event, "committed")
 				}
@@ -91,7 +83,7 @@ const ModalDialog = defaults(def, (props) => {
 		}
 	})
 
-	const onMouseDown = (e) => {
+	const onMouseDown = (e: MouseEvent) => {
 		// only left mouse button
 		if (e.button !== 0) return
 		const relativePos = {
@@ -103,11 +95,11 @@ const ModalDialog = defaults(def, (props) => {
 		relativeCursorPos(relativePos)
 	}
 
-	const onMouseUp = (e) => {
+	const onMouseUp = (_e: MouseEvent) => {
 		dragging(false)
 	}
 
-	const onMouseMove = (e) => {
+	const onMouseMove = (e: MouseEvent) => {
 		if (!$$(dragging)) return
 		const pos = {
 			x: e.clientX - $$(relativeCursorPos).x,
@@ -123,14 +115,16 @@ const ModalDialog = defaults(def, (props) => {
 		e.preventDefault()
 	}
 
+	const modalClass = useMemo(() => {
+		const clsVal = $$(cls)
+		const base = (clsVal && (clsVal as string).length) ? clsVal as string : `fixed z-[101] h-[60%] bg-[#fff] shadow-[0_1px_3px_rgba(0,0,0,0.2)] m-auto p-[15px] rounded-[3px] inset-0 focus:outline-none`
+		return `${base} vodal-${$$(animation)}-${$$(animationType)} ${$$(className) ?? ''}`
+	})
+
 	return (
 		<div
 			style={style}
-			class={[
-				() => $$(cls) && $$(cls).length ? $$(cls) : `fixed z-[101] h-[60%] bg-[#fff] shadow-[0_1px_3px_rgba(0,0,0,0.2)] m-auto p-[15px] rounded-[3px] inset-0 focus:outline-none`,
-				() => `vodal-${$$(animation)}-${$$(animationType)}`,
-				$$(className),
-			]}
+			class={modalClass}
 			ref={ref}
 			onMouseDown={onMouseDown}
 		>
@@ -169,10 +163,9 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 	const Mask = useMemo(() => $$(mask) ? (
 		<div
 			class="w-screen h-screen z-[100] absolute bg-[rgba(0,0,0,0.3)] left-0 top-0"
-			onClick={(e) => {
+			onClick={(e: MouseEvent) => {
 				e.stopPropagation()
-				const closeMaskOnClickValue = $(closeMaskOnClick)
-				if (closeMaskOnClickValue && typeof props.onClose === 'function') {
+				if ($$(closeMaskOnClick) && typeof props.onClose === 'function') {
 					props.onClose(e, "backdropClick")
 				}
 			}}

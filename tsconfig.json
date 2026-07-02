@@ -52,6 +52,7 @@
         "node_modules",
         "vite.*.mt*",
         "dist*",
-        "docs/"
+        "docs/",
+        "test/"
     ]
 }
