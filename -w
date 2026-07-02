@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script type="module" src="/@vite/client"></script>
+
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Wodal CustomElement Test</title>
+	<style>
+		body {
+			font-family: system-ui, -apple-system, sans-serif;
+			padding: 2rem;
+			max-width: 1200px;
+			margin: 0 auto;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			min-height: 100vh;
+		}
+		.test-section {
+			margin: 2rem 0;
+			padding: 1rem;
+			border: 1px solid #e0e0e0;
+			border-radius: 8px;
+			background: white;
+		}
+		.test-title {
+			font-size: 1.25rem;
+			font-weight: 600;
+			margin-bottom: 1rem;
+			color: #333;
+		}
+		button {
+			padding: 0.5rem 1rem;
+			margin: 0.25rem;
+			border-radius: 4px;
+			border: 1px solid #ccc;
+			background: #f5f5f5;
+			cursor: pointer;
+		}
+		button:hover {
+			background: #e0e0e0;
+		}
+	</style>
+</head>
+<body>
+	<h1>Wodal CustomElement Test Page</h1>
+
+	<!-- Test 1: Basic CustomElement -->
+	<div class="test-section">
+		<div class="test-title">Test 1: Basic CustomElement (visible)</div>
+		<wodal-modal id="test1" visible="true" animation="zoom">
+			<div style="padding: 20px;">
+				<h2>Modal Content</h2>
+				<p>This is a basic modal.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 2: Different animations -->
+	<div class="test-section">
+		<div class="test-title">Test 2: Different Animations</div>
+		<button onclick="setAnimation('zoom')">Zoom</button>
+		<button onclick="setAnimation('fade')">Fade</button>
+		<button onclick="setAnimation('slideLeft')">Slide Left</button>
+		<button onclick="setAnimation('slideRight')">Slide Right</button>
+		<button onclick="setAnimation('flip')">Flip</button>
+		<wodal-modal id="test2" visible="true" animation="zoom">
+			<div style="padding: 20px;">
+				<h2>Animation Test</h2>
+				<p>Click buttons to change animation.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 3: Mask toggle -->
+	<div class="test-section">
+		<div class="test-title">Test 3: Mask Toggle</div>
+		<button onclick="toggleMask()">Toggle Mask</button>
+		<wodal-modal id="test3" visible="true" mask="true" animation="fade">
+			<div style="padding: 20px;">
+				<h2>Mask Test</h2>
+				<p>This modal has a mask.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 4: Attribute reactivity -->
+	<div class="test-section">
+		<div class="test-title">Test 4: Attribute Reactivity</div>
+		<button onclick="toggleVisible()">Toggle Visible</button>
+		<button onclick="changeDuration()">Change Duration (300/600)</button>
+		<wodal-modal id="test4" visible="false" animation="zoom" duration="300">
+			<div style="padding: 20px;">
+				<h2>Reactive Modal</h2>
+				<p>Click toggle to show/hide.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 5: cls/class contract -->
+	<div class="test-section">
+		<div class="test-title">Test 5: cls/class Contract</div>
+		<wodal-modal id="test5" visible="true" cls="!w-[400px] !h-[300px]" class="!rounded-xl">
+			<div style="padding: 20px;">
+				<h2>Custom Styled Modal</h2>
+				<p>cls overrides default, class appends.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 6: Dialog sub-components -->
+	<div class="test-section">
+		<div class="test-title">Test 6: Dialog Sub-components</div>
+		<wodal-modal id="test6" visible="true" animation="zoom">
+			<wodal-dialog-title>Dialog Title</wodal-dialog-title>
+			<wodal-dialog-content>
+				<wodal-dialog-content-text>
+					This is the dialog content text.
+				</wodal-dialog-content-text>
+			</wodal-dialog-content>
+			<wodal-dialog-actions>
+				<button>Cancel</button>
+				<button>OK</button>
+			</wodal-dialog-actions>
+		</wodal-modal>
+	</div>
+
+	<script type="module" src="/test/index.html?html-proxy&index=0.js"></script>
+</body>
+</html>

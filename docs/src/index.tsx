@@ -82,13 +82,8 @@ export const App = () => {
                 <button class="vodal-cancel-btn" onClick={hide}>
                     close
                 </button>
-<<<<<<< HEAD
             </Wodal>
         </div>
-=======
-            </Wodal >
-        </div >
->>>>>>> 352ce5548337cceca1e4390940a0de2ef67f2c0c
     )
 }
 

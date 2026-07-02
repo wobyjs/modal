@@ -8,27 +8,25 @@ const UA = IN_BROWSER && window?.navigator?.userAgent?.toLowerCase()
 const IS_IE_9 = UA && UA.indexOf("msie 9.0") > 0
 
 // Define default props function for custom element with proper HTML attribute handling
-const def = () => (
-	{
-		draggable: $(true, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
-		visible: $(false, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
-		mask: $(false, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
-		closeOnEsc: $(false, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
-		closeMaskOnClick: $(true, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
-		showCloseButton: $(true, HtmlBoolean) as ObservableMaybe<boolean> | undefined,
-		animation: $("zoom", HtmlString) as ObservableMaybe<string> | undefined,
-		enterAnimation: $("", HtmlString) as ObservableMaybe<string> | undefined,
-		leaveAnimation: $("", HtmlString) as ObservableMaybe<string> | undefined,
-		duration: $(300, HtmlNumber) as ObservableMaybe<number> | undefined,
-		onClose: $<((event: any, reason: "backdropClick" | "escapeKeyDown" | "committed") => void) | undefined>(undefined) as ObservableMaybe<Function> | undefined,
-		onAnimationEnd: $<(() => void) | undefined>(undefined),
-		onKeyDown: $<(() => void) | undefined>(undefined) as ObservableMaybe<Function> | undefined,
-		// id: $(null, HtmlString) as ObservableMaybe<string> | undefined,
-		// class: $(null, HtmlClass) as ObservableMaybe<string> | undefined,
-		animationType: $("", HtmlString) as ObservableMaybe<string> | undefined,
-		// children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child> | undefined,
-	}
-) as ReturnType<typeof def> & JSX.HTMLAttributes<HTMLDivElement>
+const def = () => ({
+	draggable: $(true, HtmlBoolean) as ObservableMaybe<boolean>,
+	visible: $(false, HtmlBoolean) as ObservableMaybe<boolean>,
+	mask: $(false, HtmlBoolean) as ObservableMaybe<boolean>,
+	closeOnEsc: $(false, HtmlBoolean) as ObservableMaybe<boolean>,
+	closeMaskOnClick: $(true, HtmlBoolean) as ObservableMaybe<boolean>,
+	showCloseButton: $(true, HtmlBoolean) as ObservableMaybe<boolean>,
+	animation: $("zoom", HtmlString) as ObservableMaybe<string>,
+	enterAnimation: $("", HtmlString) as ObservableMaybe<string>,
+	leaveAnimation: $("", HtmlString) as ObservableMaybe<string>,
+	duration: $(300, HtmlNumber) as ObservableMaybe<number>,
+	onClose: undefined as ((event: any, reason: "backdropClick" | "escapeKeyDown" | "committed") => void) | undefined,
+	onAnimationEnd: undefined as (() => void) | undefined,
+	onKeyDown: undefined as (() => void) | undefined,
+	animationType: $("", HtmlString) as ObservableMaybe<string>,
+	cls: $('', HtmlClass) as ObservableMaybe<string>,
+	class: $('', HtmlClass) as ObservableMaybe<string>,
+	children: $<JSX.Child>(undefined) as ObservableMaybe<JSX.Child>,
+})
 
 // export type WodalProps = ReturnType<typeof def>
 
@@ -37,29 +35,28 @@ const def = () => (
 // } & JSX.HTMLAttributes<HTMLDivElement>
 
 const ModalDialog = defaults(def, (props) => {
-	const { draggable, showCloseButton, onClose, duration, id, animationType, children, class: className, cls } = props
+	const { draggable, showCloseButton, duration, animationType, children, class: className, cls } = props
 
 	const animation = useMemo(() => ($$(animationType) === "enter" ? $$(props.enterAnimation) : $$(props.leaveAnimation)) || $$(props.animation))
 
 	const CloseButton = $$(showCloseButton) ? (
 		<button
-			className={"absolute cursor-pointer w-4 h-4 right-8 top-4 [&.svg]:hover:bg-red"}
+			class={"absolute cursor-pointer w-4 h-4 right-8 top-4 [&.svg]:hover:bg-red"}
 			onClick={(e) => {
-				const onCloseFn = $$(onClose)
-				if (onCloseFn) {
-					onCloseFn(e, "committed")
+				e.stopPropagation()
+				if (typeof props.onClose === 'function') {
+					props.onClose(e, "committed")
 				}
 			}}
 			onKeyPress={(event) => {
-				const onCloseFn = $$(onClose)
-				if (onCloseFn && event.which === 13) {
-					onCloseFn(event, "committed")
+				if (typeof props.onClose === 'function' && event.which === 13) {
+					props.onClose(event, "committed")
 				}
 			}}
 			tabIndex={0}
 		>
 			<svg
-				className="w-4 h-4"
+				class="w-4 h-4"
 				fill="none"
 				viewBox="0 0 24 24"
 				stroke="currentColor"
@@ -137,7 +134,6 @@ const ModalDialog = defaults(def, (props) => {
 				() => `vodal-${$$(animation)}-${$$(animationType)}`,
 				$$(className),
 			]}
-			// id={id} // Pass the observable directly, Woby will handle HTML attribute conversion
 			ref={ref}
 			onMouseDown={onMouseDown}
 		>
@@ -148,12 +144,7 @@ const ModalDialog = defaults(def, (props) => {
 })
 
 export const Wodal = defaults(def, (props): JSX.Element => {
-	const newProps = {
-		...def(),
-		...props,
-	}
-
-	const { visible, mask, closeMaskOnClick, onClose } = newProps
+	const { visible, mask, closeMaskOnClick } = props
 
 	const isShow = $(false)
 	const animationType = $("leave")
@@ -178,30 +169,29 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 
 	const Mask = useMemo(() => $$(mask) ? (
 		<div
-			className="w-screen h-screen z-[100] absolute bg-[rgba(0,0,0,0.3)] left-0 top-0"
+			class="w-screen h-screen z-[100] absolute bg-[rgba(0,0,0,0.3)] left-0 top-0"
 			onClick={(e) => {
-				const closeMaskOnClickVal = $$(closeMaskOnClick)
-				const onCloseFn = $$(onClose)
-				if (closeMaskOnClickVal && onCloseFn) {
-					onCloseFn(e, "backdropClick")
+				e.stopPropagation()
+				const closeMaskOnClickValue = $(closeMaskOnClick)
+				if (closeMaskOnClickValue && typeof props.onClose === 'function') {
+					props.onClose(e, "backdropClick")
 				}
 			}}
 		/>
 	) : null)
 
-	return () => ($$(isShow) ?
-		<div
-			className={["w-fit h-fit z-[100] left-0 top-0 fixed ", () => ($$(isShow) ? "" : "hidden")]}
-		>
-			{Mask}
-			<ModalDialog
-				{...{
-					animationType,
-					...newProps,
-				}}
-			/>
-		</div> : null
+	const content = useMemo(() => $$(isShow) ?
+			<div
+				class={["w-fit h-fit z-[100] left-0 top-0 fixed ", () => ($$(isShow) ? "" : "hidden")]}
+			>
+				{Mask}
+				<ModalDialog
+					animationType={animationType}
+					{...props}
+				/>
+			</div> : null
 	)
+	return content
 })
 
 // Register as a custom element
@@ -213,9 +203,9 @@ declare module 'woby' {
 		interface IntrinsicElements {
 			/**
 			 * Wodal modal custom element
-			 * 
+			 *
 			 * A customizable modal dialog component that can be used in both JSX and HTML.
-			 * 
+			 *
 			 * The ElementAttributes<typeof Wodal> type automatically includes:
 			 * - All HTML attributes
 			 * - Component-specific props from WodalProps

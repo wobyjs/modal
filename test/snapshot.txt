@@ -1,0 +1,3 @@
+Taking accessibility snapshot...
+Snapshot captured
+Documents: 1

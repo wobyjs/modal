@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Wodal CustomElement Test</title>
+	<style>
+		body {
+			font-family: system-ui, -apple-system, sans-serif;
+			padding: 2rem;
+			max-width: 1200px;
+			margin: 0 auto;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			min-height: 100vh;
+		}
+		.test-section {
+			margin: 2rem 0;
+			padding: 1rem;
+			border: 1px solid #e0e0e0;
+			border-radius: 8px;
+			background: white;
+		}
+		.test-title {
+			font-size: 1.25rem;
+			font-weight: 600;
+			margin-bottom: 1rem;
+			color: #333;
+		}
+		button {
+			padding: 0.5rem 1rem;
+			margin: 0.25rem;
+			border-radius: 4px;
+			border: 1px solid #ccc;
+			background: #f5f5f5;
+			cursor: pointer;
+		}
+		button:hover {
+			background: #e0e0e0;
+		}
+	</style>
+</head>
+<body>
+	<h1>Wodal CustomElement Test Page</h1>
+
+	<!-- Test 1: Basic CustomElement -->
+	<div class="test-section">
+		<div class="test-title">Test 1: Basic CustomElement (visible)</div>
+		<wodal-modal id="test1" visible="true" animation="zoom">
+			<div style="padding: 20px;">
+				<h2>Modal Content</h2>
+				<p>This is a basic modal.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 2: Different animations -->
+	<div class="test-section">
+		<div class="test-title">Test 2: Different Animations</div>
+		<button id="zoom-btn">Zoom</button>
+		<button id="fade-btn">Fade</button>
+		<button id="slide-btn">Slide Left</button>
+		<wodal-modal id="test2" visible="true" animation="zoom">
+			<div style="padding: 20px;">
+				<h2>Animation Test</h2>
+				<p>Click buttons to change animation.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 3: Mask toggle -->
+	<div class="test-section">
+		<div class="test-title">Test 3: Mask Toggle</div>
+		<button id="mask-btn">Toggle Mask</button>
+		<wodal-modal id="test3" visible="true" mask="true" animation="fade">
+			<div style="padding: 20px;">
+				<h2>Mask Test</h2>
+				<p>This modal has a mask.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 4: Attribute reactivity -->
+	<div class="test-section">
+		<div class="test-title">Test 4: Attribute Reactivity</div>
+		<button id="visible-btn">Toggle Visible</button>
+		<button id="duration-btn">Change Duration</button>
+		<wodal-modal id="test4" visible="false" animation="zoom" duration="300">
+			<div style="padding: 20px;">
+				<h2>Reactive Modal</h2>
+				<p>Click toggle to show/hide.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<!-- Test 5: cls/class contract -->
+	<div class="test-section">
+		<div class="test-title">Test 5: cls/class Contract</div>
+		<wodal-modal id="test5" visible="true" cls="!w-[400px] !h-[300px]" class="!rounded-xl">
+			<div style="padding: 20px;">
+				<h2>Custom Styled Modal</h2>
+				<p>cls overrides default, class appends.</p>
+			</div>
+		</wodal-modal>
+	</div>
+
+	<script type="module">
+		// Import the component (this registers the CustomElement)
+		import { Wodal, DialogTitle, DialogContent, DialogContentText, DialogActions } from '../src/index.tsx'
+
+		// Expose utilities globally for testing
+		window.Wodal = Wodal
+		window.DialogTitle = DialogTitle
+		window.DialogContent = DialogContent
+		window.DialogContentText = DialogContentText
+		window.DialogActions = DialogActions
+
+		// Setup button handlers
+		const test2 = document.getElementById('test2')
+		document.getElementById('zoom-btn').onclick = () => test2.setAttribute('animation', 'zoom')
+		document.getElementById('fade-btn').onclick = () => test2.setAttribute('animation', 'fade')
+		document.getElementById('slide-btn').onclick = () => test2.setAttribute('animation', 'slideLeft')
+
+		const test3 = document.getElementById('test3')
+		document.getElementById('mask-btn').onclick = () => {
+			const current = test3.getAttribute('mask') === 'true'
+			test3.setAttribute('mask', (!current).toString())
+		}
+
+		const test4 = document.getElementById('test4')
+		document.getElementById('visible-btn').onclick = () => {
+			const current = test4.getAttribute('visible') === 'true'
+			test4.setAttribute('visible', (!current).toString())
+		}
+		document.getElementById('duration-btn').onclick = () => {
+			const current = parseInt(test4.getAttribute('duration') || '300')
+			test4.setAttribute('duration', current === 300 ? '600' : '300')
+		}
+
+		// Verify CustomElement registration
+		console.log('=== CustomElement Registration Check ===')
+		console.log('wodal-modal defined:', customElements.get('wodal-modal') !== undefined)
+		console.log('wodal-dialog-title defined:', customElements.get('wodal-dialog-title') !== undefined)
+		console.log('wodal-dialog-content defined:', customElements.get('wodal-dialog-content') !== undefined)
+		console.log('wodal-dialog-content-text defined:', customElements.get('wodal-dialog-content-text') !== undefined)
+		console.log('wodal-dialog-actions defined:', customElements.get('wodal-dialog-actions') !== undefined)
+
+		// Verify shadow DOM
+		setTimeout(() => {
+			const test1 = document.getElementById('test1')
+			console.log('=== Shadow DOM Check ===')
+			console.log('test1 has shadowRoot:', !!test1.shadowRoot)
+
+			// Check element attributes
+			console.log('=== Element Attributes ===')
+			console.log('test1 visible:', test1.getAttribute('visible'))
+			console.log('test1 animation:', test1.getAttribute('animation'))
+		}, 500)
+	</script>
+</body>
+</html>
