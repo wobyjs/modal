@@ -3,9 +3,6 @@ import { customElement, defaults, ElementAttributes } from 'woby'
 
 export * from "./DialogTitle"
 
-const IN_BROWSER = typeof window !== "undefined"
-const UA = IN_BROWSER && window?.navigator?.userAgent?.toLowerCase()
-const IS_IE_9 = UA && UA.indexOf("msie 9.0") > 0
 
 // Define default props function for custom element with proper HTML attribute handling
 const def = () => ({
@@ -155,8 +152,10 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 	}
 
 	const leave = () => {
-		isShow(false)
-		animationType(IS_IE_9 ? "leave" : "leave")
+		animationType("leave")
+		setTimeout(() => {
+			isShow(false)
+		}, $$(props.duration))
 	}
 
 	useEffect(() => {
@@ -186,8 +185,8 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 			>
 				{Mask}
 				<ModalDialog
-					animationType={animationType}
 					{...props}
+					animationType={animationType}
 				/>
 			</div> : null
 	)

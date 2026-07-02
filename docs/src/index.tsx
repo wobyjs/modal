@@ -1,7 +1,20 @@
 import './index.css'
-import { $, render } from 'woby'
-import { Wodal } from '../../src/index'
+import { $, $$, render, useEffect } from 'woby'
+import '../../src/index'
+import '../../src/DialogTitle'
 import '../../dist/output.css'
+
+const types = [
+    'zoom',
+    'fade',
+    'flip',
+    'door',
+    'rotate',
+    'slideUp',
+    'slideDown',
+    'slideLeft',
+    'slideRight'
+]
 
 export const App = () => {
     const visible = $(false)
@@ -16,17 +29,26 @@ export const App = () => {
         visible(false)
     }
 
-    const types = [
-        'zoom',
-        'fade',
-        'flip',
-        'door',
-        'rotate',
-        'slideUp',
-        'slideDown',
-        'slideLeft',
-        'slideRight'
-    ]
+    // Sync observables to the custom element props
+    useEffect(() => {
+        const el = document.getElementById('demo-modal') as any
+        if (!el?.props) return
+        el.props.onClose = hide
+
+        // Subscribe: when visible changes, update element
+        return visible((v: boolean) => {
+            if (el?.props) {
+                el.props.visible(v)
+            }
+        })
+    })
+
+    useEffect(() => {
+        const el = document.getElementById('demo-modal') as any
+        if (!el?.props) return
+        // When animation observable changes, the JSX prop re-renders,
+        // but for the custom element, we sync via props
+    })
 
     const buttons = types.map((value, index) => {
         const style = {
@@ -51,22 +73,22 @@ export const App = () => {
                 style={{ paddingTop: (window.innerHeight - 440) / 2 }}
             >
                 <h1 class="title scale">vodal</h1>
-                <h3 class="intro scale">A React modal with animations.</h3>
+                <h3 class="intro scale">A modal with animations.</h3>
                 <div class="btn-area">{buttons}</div>
             </div>
-            <Wodal
+            <wodal-modal
+                id="demo-modal"
                 visible={visible}
                 onClose={hide}
                 animation={animation}
-                closeOnEsc
-                class='w-[300px] h-[500px]'
+                closeOnEsc={true}
+                class="!w-[300px] !h-[500px]"
             >
                 <div class="header">vodal</div>
-                <div class="body w-[300px] h-[500px]">
-                    <span>A React modal with animations.</span>
+                <div class="body">
+                    <span>A modal with animations.</span>
                     <br/>
                     <label for="name">Name (4 to 8 characters):</label>
-
                     <input
                         type="text"
                         id="name"
@@ -82,7 +104,7 @@ export const App = () => {
                 <button class="vodal-cancel-btn" onClick={hide}>
                     close
                 </button>
-            </Wodal>
+            </wodal-modal>
         </div>
     )
 }
