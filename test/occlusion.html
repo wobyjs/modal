@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Wodal Occlusion Test</title>
+	<style>
+		body { font-family: system-ui, sans-serif; padding: 1rem; background: #eef; }
+		/* A page-level cover stacked above Wodal's hardcoded z-[100]/z-[101]. */
+		#cover {
+			position: fixed; inset: 0; z-index: 500;
+			background: rgba(200, 0, 0, 0.35);
+			display: none;
+		}
+		#cover.on { display: block; }
+	</style>
+</head>
+<body>
+	<h1>Wodal escalateAboveOcclusion</h1>
+	<p>
+		Toggle the cover, then open the modal. With the cover on, the modal must
+		escalate its <code>&lt;wodal-modal&gt;</code> host above the cover; on close
+		the host's inline position/z-index must be restored.
+	</p>
+	<button id="cover-btn">Toggle cover</button>
+	<button id="open-btn">Toggle modal</button>
+
+	<wodal-modal id="m" visible="false" animation="fade" duration="100">
+		<div id="m-content" style="padding: 20px;">
+			<h2>Occlusion Modal</h2>
+			<p>Should be painted above the red cover.</p>
+		</div>
+	</wodal-modal>
+
+	<div id="cover"></div>
+
+	<script type="module">
+		import { escalateAboveOcclusion, composedParent, composedClosest, deepElementFromPoint } from '../src/index.tsx'
+		window.wodalOcclusion = { escalateAboveOcclusion, composedParent, composedClosest, deepElementFromPoint }
+
+		const m = document.getElementById('m')
+		const cover = document.getElementById('cover')
+		document.getElementById('cover-btn').onclick = () => cover.classList.toggle('on')
+		document.getElementById('open-btn').onclick = () =>
+			m.setAttribute('visible', m.getAttribute('visible') === 'true' ? 'false' : 'true')
+
+		// Test driver for dv: open/close and report paint order at the panel centre.
+		const wait = ms => new Promise(r => setTimeout(r, ms))
+		const panel = () => m.shadowRoot?.querySelector('div')?.lastElementChild
+		const report = () => {
+			const p = panel()
+			const r = p?.getBoundingClientRect()
+			const hit = r ? deepElementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null
+			let onTop = false
+			for (let n = hit; n; n = composedParent(n)) if (n === m) { onTop = true; break }
+			return {
+				panel: !!p,
+				hit: hit ? (hit.id || hit.tagName) : null,
+				onTop,
+				hostPosition: m.style.position,
+				hostZ: m.style.zIndex,
+			}
+		}
+		window.runOcclusion = async ({ covered, cycles = 1 }) => {
+			cover.classList.toggle('on', !!covered)
+			const out = []
+			for (let i = 0; i < cycles; i++) {
+				m.setAttribute('visible', 'true')
+				await wait(250)
+				const open = report()
+				m.setAttribute('visible', 'false')
+				await wait(400)
+				out.push({ open, closed: { hostPosition: m.style.position, hostZ: m.style.zIndex, attrStyle: m.getAttribute('style') } })
+			}
+			return out
+		}
+	</script>
+</body>
+</html>

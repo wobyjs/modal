@@ -1,7 +1,11 @@
 import { $, $$, useEffect, useMemo, type JSX, ObservableMaybe, HtmlBoolean, HtmlString, HtmlNumber, HtmlClass } from "woby"
-import { customElement, defaults, ElementAttributes } from 'woby'
+import { customElement, defaults, ElementAttributes, useCleanup } from 'woby'
+import { escalateAboveOcclusion } from './escalateAboveOcclusion'
 
 export * from "./DialogTitle"
+export * from './composedParent'
+export * from './deepElementFromPoint'
+export * from './escalateAboveOcclusion'
 
 const def = () => ({
 	draggable: $(true, HtmlBoolean),
@@ -135,27 +139,65 @@ const ModalDialog = defaults(def, (props) => {
 })
 
 export const Wodal = defaults(def, (props): JSX.Element => {
+	console.log('[Wodal] RENDER called, visible=', $$(props.visible))
 	const { visible, mask, closeMaskOnClick } = props
 
 	const isShow = $(false)
 	const animationType = $("leave")
 
+	// Self-aware stacking: once the content has mounted and been laid out, probe
+	// whether something from outside is painted over the dialog and, if so, lift
+	// the shadow hosts on its composed ancestry (see escalateAboveOcclusion).
+	const rootRef = $<HTMLElement>()
+	let restoreStacking: (() => void) | null = null
+	let probeFrame = 0
+
+	const restoreEscalation = () => {
+		if (probeFrame) cancelAnimationFrame(probeFrame)
+		probeFrame = 0
+		restoreStacking?.()
+		restoreStacking = null
+	}
+
+	const scheduleEscalation = () => {
+		// Already probed (or probing) for this open — the effect re-runs enter()
+		// when isShow flips, and escalating twice would stack saved states.
+		if (probeFrame || restoreStacking) return
+		if (typeof requestAnimationFrame === 'undefined') return
+		probeFrame = requestAnimationFrame(() => {
+			probeFrame = 0
+			const root = $$(rootRef)
+			if (!root || !$$(isShow)) return
+			// The wrapper is a zero-size fixed box; probe the dialog panel (its last child).
+			restoreStacking = escalateAboveOcclusion(root, root.lastElementChild ?? root)
+		})
+	}
+
+	useCleanup(restoreEscalation)
+
 	const enter = () => {
 		isShow(true)
 		animationType("enter")
+		scheduleEscalation()
 	}
 
 	const leave = () => {
 		animationType("leave")
 		setTimeout(() => {
 			isShow(false)
+			// Restore only once the leave animation is over, so the closing dialog
+			// is not dropped back under the cover mid-animation.
+			restoreEscalation()
 		}, $$(props.duration))
 	}
 
 	useEffect(() => {
+		console.log('[Wodal] useEffect fired, visible=', $$(visible), 'isShow=', $$(isShow))
 		if ($$(visible)) {
+			console.log('[Wodal] calling enter()')
 			enter()
 		} else if (!$$(visible) && $$(isShow)) {
+			console.log('[Wodal] calling leave()')
 			leave()
 		}
 	})
@@ -174,6 +216,7 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 
 	const content = useMemo(() => $$(isShow) ?
 			<div
+				ref={rootRef}
 				class={["w-fit h-fit z-[100] left-0 top-0 fixed ", () => ($$(isShow) ? "" : "hidden")]}
 			>
 				{Mask}
