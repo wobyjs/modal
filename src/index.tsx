@@ -139,7 +139,6 @@ const ModalDialog = defaults(def, (props) => {
 })
 
 export const Wodal = defaults(def, (props): JSX.Element => {
-	console.log('[Wodal] RENDER called, visible=', $$(props.visible))
 	const { visible, mask, closeMaskOnClick } = props
 
 	const isShow = $(false)
@@ -192,19 +191,16 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 	}
 
 	useEffect(() => {
-		console.log('[Wodal] useEffect fired, visible=', $$(visible), 'isShow=', $$(isShow))
 		if ($$(visible)) {
-			console.log('[Wodal] calling enter()')
 			enter()
 		} else if (!$$(visible) && $$(isShow)) {
-			console.log('[Wodal] calling leave()')
 			leave()
 		}
 	})
 
 	const Mask = useMemo(() => $$(mask) ? (
 		<div
-			class="w-screen h-screen z-[100] absolute bg-[rgba(0,0,0,0.3)] left-0 top-0"
+			class="w-full h-full z-[100] absolute bg-[rgba(0,0,0,0.3)] left-0 top-0"
 			onClick={(e: MouseEvent) => {
 				e.stopPropagation()
 				if ($$(closeMaskOnClick) && typeof props.onClose === 'function') {
@@ -217,7 +213,7 @@ export const Wodal = defaults(def, (props): JSX.Element => {
 	const content = useMemo(() => $$(isShow) ?
 			<div
 				ref={rootRef}
-				class={["w-fit h-fit z-[100] left-0 top-0 fixed ", () => ($$(isShow) ? "" : "hidden")]}
+				class={["z-[100] fixed left-[var(--vv-x,0px)] top-[var(--vv-y,0px)] w-[var(--vv-w,100%)] h-[var(--vv-h,100%)] [transform:translateZ(0)] ", () => ($$(isShow) ? "" : "hidden")]}
 			>
 				{Mask}
 				<ModalDialog

@@ -19,7 +19,7 @@ registerTestObservable('testAnimation', testAnimation)
 			return ''
 		}
 		// For visible modal, expect the modal container
-		return '<div class="w-fit h-fit z-[100] left-0 top-0 fixed "><div class="fixed z-[101] h-[60%] bg-[#fff] shadow-[0_1px_3px_rgba(0,0,0,0.2)] m-auto p-[15px] rounded-[3px] inset-0 focus:outline-none vodal-zoom-enter"></div></div>'
+		return '<div class="z-[100] fixed left-[var(--vv-x,0px)] top-[var(--vv-y,0px)] w-[var(--vv-w,100%)] h-[var(--vv-h,100%)] [transform:translateZ(0)] "><div class="fixed z-[101] h-[60%] bg-[#fff] shadow-[0_1px_3px_rgba(0,0,0,0.2)] m-auto p-[15px] rounded-[3px] inset-0 focus:outline-none vodal-zoom-enter"></div></div>'
 	}
 }
 
